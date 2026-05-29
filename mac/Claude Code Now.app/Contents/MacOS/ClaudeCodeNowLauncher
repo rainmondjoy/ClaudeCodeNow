@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+PROJECT_DIR="$(cd "$APP_DIR/.." && pwd)"
+BUNDLED_LAUNCHER="$APP_DIR/Contents/Resources/macos/launcher.sh"
+PROJECT_LAUNCHER="$PROJECT_DIR/scripts/launcher.sh"
+
+if [[ -x "$BUNDLED_LAUNCHER" ]]; then
+  exec "$BUNDLED_LAUNCHER"
+fi
+
+if [[ -x "$PROJECT_LAUNCHER" ]]; then
+  exec "$PROJECT_LAUNCHER"
+fi
+
+/usr/bin/osascript - "Claude Code Now" "启动失败：没有找到 launcher.sh。请重新安装 Claude Code Now.app。" <<'APPLESCRIPT'
+on run argv
+  display dialog (item 2 of argv) buttons {"OK"} default button "OK" with title (item 1 of argv) with icon caution
+end run
+APPLESCRIPT
+exit 1
